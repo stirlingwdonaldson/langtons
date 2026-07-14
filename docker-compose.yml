@@ -1,0 +1,15 @@
+services:
+  langtons-watcher:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      HOST: "0.0.0.0"
+      POLL_INTERVAL_SECONDS: "900"
+      RESULT_PAGE_SIZE: "60"
+      MAX_RESULT_PAGES: "30"
+      FETCH_DETAIL_PAGES: "true"
+      DETAIL_PAGE_CONCURRENCY: "3"
+      DETAIL_PAGE_LIMIT: "48"
+    restart: unless-stopped

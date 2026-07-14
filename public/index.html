@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Langtons Watcher</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Auction Monitor</p>
+          <h1>Langtons Watcher</h1>
+          <p class="muted">Basic dashboard backed by the local API.</p>
+        </div>
+        <button id="poll-button" type="button">Run Poll</button>
+      </header>
+
+      <section class="grid stats" aria-label="Service status">
+        <article class="card">
+          <span>Status</span>
+          <strong id="status-value">Loading</strong>
+        </article>
+        <article class="card">
+          <span>Uptime</span>
+          <strong id="uptime-value">-</strong>
+        </article>
+        <article class="card">
+          <span>Listings</span>
+          <strong id="listing-count">0</strong>
+        </article>
+        <article class="card">
+          <span>Poll Interval</span>
+          <strong id="poll-interval">-</strong>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Watcher Config</h2>
+            <p class="muted">The configured Langtons auction URL currently being watched.</p>
+          </div>
+        </div>
+        <a id="watch-url" class="watch-url" href="#" target="_blank" rel="noreferrer">Loading...</a>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading split">
+          <div>
+            <h2>Listings</h2>
+            <p id="last-poll" class="muted">Waiting for poll status.</p>
+          </div>
+          <button id="refresh-button" class="secondary" type="button">Refresh</button>
+        </div>
+
+        <form id="query-form" class="query-form">
+          <label class="wide">
+            <span>Search all fields</span>
+            <input id="search-input" name="q" type="search" placeholder="producer, vintage, region, review text..." />
+          </label>
+          <label>
+            <span>Search scope</span>
+            <select id="search-scope" name="searchScope">
+              <option value="core">Core fields</option>
+              <option value="all">All detail text</option>
+            </select>
+          </label>
+          <label>
+            <span>Producer</span>
+            <select id="producer-filter" name="producer">
+              <option value="">All producers</option>
+            </select>
+          </label>
+          <label>
+            <span>Auction</span>
+            <select id="auction-filter" name="auctionName">
+              <option value="">All auctions</option>
+            </select>
+          </label>
+          <label>
+            <span>Bottle size</span>
+            <select id="bottle-filter" name="bottleSize">
+              <option value="">All sizes</option>
+            </select>
+          </label>
+          <label>
+            <span>Lot #</span>
+            <input id="lot-filter" name="lotNumber" type="text" placeholder="1077" />
+          </label>
+          <label>
+            <span>Min price</span>
+            <input id="min-price" name="minPrice" type="number" min="0" step="1" />
+          </label>
+          <label>
+            <span>Max price</span>
+            <input id="max-price" name="maxPrice" type="number" min="0" step="1" />
+          </label>
+          <label>
+            <span>Min bids</span>
+            <input id="min-bids" name="minBids" type="number" min="0" step="1" />
+          </label>
+          <label>
+            <span>Min watching</span>
+            <input id="min-watchers" name="minWatchers" type="number" min="0" step="1" />
+          </label>
+          <label>
+            <span>Images</span>
+            <select id="image-filter" name="hasImage">
+              <option value="">Any</option>
+              <option value="true">Has image</option>
+              <option value="false">No image</option>
+            </select>
+          </label>
+          <label>
+            <span>Reviews</span>
+            <select id="review-filter" name="hasReview">
+              <option value="">Any</option>
+              <option value="true">Has review</option>
+              <option value="false">No review</option>
+            </select>
+          </label>
+          <label>
+            <span>Sort by</span>
+            <select id="sort-select" name="sort">
+              <option value="observedAt">Observed</option>
+              <option value="currentPrice">Current price</option>
+              <option value="estimateLow">Estimate low</option>
+              <option value="estimateHigh">Estimate high</option>
+              <option value="bidCount">Bids</option>
+              <option value="watcherCount">Watching</option>
+              <option value="quantity">Quantity</option>
+              <option value="pageNumber">Result page</option>
+              <option value="producer">Producer</option>
+              <option value="title">Title</option>
+              <option value="lotNumber">Lot #</option>
+            </select>
+          </label>
+          <label>
+            <span>Direction</span>
+            <select id="direction-select" name="dir">
+              <option value="desc">Descending</option>
+              <option value="asc">Ascending</option>
+            </select>
+          </label>
+          <label>
+            <span>Limit</span>
+            <input id="limit-input" name="limit" type="number" min="1" max="500" step="1" value="200" />
+          </label>
+          <div class="query-actions">
+            <button type="submit">Apply</button>
+            <button id="reset-query" class="secondary" type="button">Reset</button>
+          </div>
+        </form>
+
+        <p id="result-summary" class="muted result-summary">No query loaded yet.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Title</th>
+                <th>Lot</th>
+                <th>Producer</th>
+                <th>Pricing</th>
+                <th>Details</th>
+                <th>Observed</th>
+              </tr>
+            </thead>
+            <tbody id="listings-body">
+              <tr>
+                <td colspan="7" class="empty">Loading listings...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
