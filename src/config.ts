@@ -6,8 +6,10 @@ const defaultWatchUrl =
 const envSchema = z.object({
   HOST: z.string().default("0.0.0.0"),
   PORT: z.coerce.number().int().positive().default(3000),
-  WATCH_URL: z.string().url().default(defaultWatchUrl),
+  LOG_LEVEL: z.string().default("info"),
+  WATCH_URL: z.preprocess((value) => (value === "" ? undefined : value), z.string().url().default(defaultWatchUrl)),
   POLL_INTERVAL_SECONDS: z.coerce.number().int().positive().default(900),
+  RUN_INITIAL_POLL: z.coerce.boolean().default(true),
   SCRAPE_TIMEOUT_SECONDS: z.coerce.number().int().positive().default(45),
   RESULT_PAGE_SIZE: z.coerce.number().int().positive().default(60),
   MAX_RESULT_PAGES: z.coerce.number().int().positive().default(30),

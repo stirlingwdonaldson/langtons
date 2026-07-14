@@ -356,7 +356,12 @@ async function scrapeListings() {
   try {
     browser = await chromium.launch({
       headless: config.HEADLESS,
-      args: ["--disable-blink-features=AutomationControlled"]
+      args: [
+        "--disable-blink-features=AutomationControlled",
+        "--disable-dev-shm-usage",
+        "--disable-gpu",
+        "--no-sandbox"
+      ]
     });
 
     const context = await browser.newContext({
@@ -423,11 +428,13 @@ export async function pollListings(): Promise<PollResult> {
 export function startWatcher() {
   const intervalMs = config.POLL_INTERVAL_SECONDS * 1000;
 
-  setTimeout(() => {
-    void pollListings().catch((error) => {
-      console.error("Initial poll failed", error);
-    });
-  }, 1000);
+  if (config.RUN_INITIAL_POLL) {
+    setTimeout(() => {
+      void pollListings().catch((error) => {
+        console.error("Initial poll failed", error);
+      });
+    }, 1000);
+  }
 
   setInterval(() => {
     void pollListings().catch((error) => {

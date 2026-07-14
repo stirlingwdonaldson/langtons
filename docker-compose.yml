@@ -1,15 +1,30 @@
 services:
   langtons-watcher:
     build: .
+    container_name: langtons-watcher
+    init: true
     ports:
-      - "3000:3000"
+      - "${HOST_PORT:-3000}:3000"
     environment:
       PORT: "3000"
       HOST: "0.0.0.0"
-      POLL_INTERVAL_SECONDS: "900"
-      RESULT_PAGE_SIZE: "60"
-      MAX_RESULT_PAGES: "30"
-      FETCH_DETAIL_PAGES: "true"
-      DETAIL_PAGE_CONCURRENCY: "3"
-      DETAIL_PAGE_LIMIT: "48"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      POLL_INTERVAL_SECONDS: "${POLL_INTERVAL_SECONDS:-900}"
+      RUN_INITIAL_POLL: "${RUN_INITIAL_POLL:-true}"
+      RESULT_PAGE_SIZE: "${RESULT_PAGE_SIZE:-60}"
+      MAX_RESULT_PAGES: "${MAX_RESULT_PAGES:-30}"
+      FETCH_DETAIL_PAGES: "${FETCH_DETAIL_PAGES:-true}"
+      DETAIL_PAGE_CONCURRENCY: "${DETAIL_PAGE_CONCURRENCY:-3}"
+      DETAIL_PAGE_LIMIT: "${DETAIL_PAGE_LIMIT:-48}"
+      SCRAPE_TIMEOUT_SECONDS: "${SCRAPE_TIMEOUT_SECONDS:-45}"
+      HEADLESS: "${HEADLESS:-true}"
+      WATCH_URL: "${WATCH_URL:-}"
+    shm_size: "1gb"
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     restart: unless-stopped

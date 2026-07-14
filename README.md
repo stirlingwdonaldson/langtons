@@ -15,6 +15,8 @@ npm run dev
 docker compose up --build
 ```
 
+For Proxmox LXC deployment notes, see [DEPLOYMENT.md](./DEPLOYMENT.md).
+
 API base URL:
 
 ```text

@@ -7,7 +7,7 @@ import { config } from "./config.js";
 import { getLastPoll, getListingFacets, queryListings, type ListingQuery } from "./store.js";
 import { pollListings, startWatcher } from "./watcher.js";
 
-const app = Fastify({ logger: true });
+const app = Fastify({ logger: { level: config.LOG_LEVEL } });
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 await app.register(cors, {
@@ -100,3 +100,23 @@ app.post("/api/poll", async () => ({
 startWatcher();
 
 await app.listen({ host: config.HOST, port: config.PORT });
+
+async function shutdown(signal: string) {
+  app.log.info({ signal }, "Shutting down");
+
+  try {
+    await app.close();
+    process.exit(0);
+  } catch (error) {
+    app.log.error({ error }, "Shutdown failed");
+    process.exit(1);
+  }
+}
+
+process.on("SIGTERM", () => {
+  void shutdown("SIGTERM");
+});
+
+process.on("SIGINT", () => {
+  void shutdown("SIGINT");
+});
